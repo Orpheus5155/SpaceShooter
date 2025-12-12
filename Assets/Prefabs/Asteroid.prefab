@@ -13,9 +13,10 @@ GameObject:
   - component: {fileID: 2045209684471633884}
   - component: {fileID: 5997618711365626916}
   - component: {fileID: 8762871474633794037}
+  - component: {fileID: -1008508831148853170}
   m_Layer: 0
   m_Name: Asteroid
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -127,6 +128,22 @@ MonoBehaviour:
   bulletImpact: {fileID: 6323583101308126069, guid: 81e7dff71420d9e49bfd665a27db27a8, type: 3}
   scoreValue: 100
   maxHealth: 5
+--- !u!114 &-1008508831148853170
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1861496534658166676}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b6ab2792478ad945a923650534ebbfb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpaceShooter.SpawnShieldOnDestroy
+  shieldPowerupPrefab: {fileID: 9214843409016424274, guid: 00bfaea1e9790a44d8f44a5a18315512, type: 3}
+  spawnChance: 0.25
+  spawnRadius: 0
+  spawnEuler: {x: 0, y: 0, z: 0}
 --- !u!1 &4383847322112804955
 GameObject:
   m_ObjectHideFlags: 0

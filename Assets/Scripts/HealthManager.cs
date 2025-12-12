@@ -18,6 +18,7 @@ public class HealthManager : MonoBehaviour
     private bool lowHealthWarningShown = false;
     
     private static HealthManager instance;
+    private SpaceShooter.PlayerShield playerShield;
     
     public static HealthManager Instance
     {
@@ -35,6 +36,17 @@ public class HealthManager : MonoBehaviour
         }
 
         instance = this;
+
+        // Try to locate PlayerShield on this GameObject first, then by Player tag.
+        playerShield = GetComponent<SpaceShooter.PlayerShield>();
+        if (playerShield == null)
+        {
+            var playerGO = GameObject.FindGameObjectWithTag("Player");
+            if (playerGO != null)
+            {
+                playerShield = playerGO.GetComponent<SpaceShooter.PlayerShield>();
+            }
+        }
     }
     
     private void Start()
@@ -69,6 +81,10 @@ public class HealthManager : MonoBehaviour
     {
         if (currentHealth <= 0)
             return;
+
+        // If shield is active, consume this hit and skip health reduction.
+        if (playerShield != null && playerShield.TryConsumeShield())
+            return;
         
         // Destroy health points from right to left (last to first)
         for (int i = 0; i < damage; i++)
@@ -96,7 +112,10 @@ public class HealthManager : MonoBehaviour
             {
                 ScoreManager.Instance.ShowLowHealthWarning();
                 lowHealthWarningShown = true;
-                audioManager.PlaySFXLoop(audioManager.lowHealthWarning);
+                if (audioManager != null)
+                {
+                    audioManager.PlaySFXLoop(audioManager.lowHealthWarning);
+                }
             }
         }
         
@@ -112,7 +131,10 @@ public class HealthManager : MonoBehaviour
         // Show status text
         if (ScoreManager.Instance != null)
         {
-            // You can add game over logic here
+            // Save the final score for the Game Over scene
+            int finalScore = ScoreManager.Instance.GetScore();
+            PlayerPrefs.SetInt("FinalScore", finalScore);
+            PlayerPrefs.Save();
         }
         
         // Disable player controls or trigger game over

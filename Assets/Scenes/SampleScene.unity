@@ -1179,6 +1179,7 @@ GameObject:
   - component: {fileID: 1395453520}
   - component: {fileID: 1395453522}
   - component: {fileID: 1395453521}
+  - component: {fileID: 1395453523}
   m_Layer: 0
   m_Name: Ship
   m_TagString: Player
@@ -1289,6 +1290,27 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 0
+--- !u!114 &1395453523
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1395453518}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc61ddf76f40c6048bd87a920faed847, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpaceShooter.PlayerShield
+  shieldVisualObject: {fileID: 6538009350048358807, guid: f319626d5db6c61499bf60f8c2c3348c, type: 3}
+  flickerDuration: 1
+  flickerFrequency: 20
+  activateOnEnable: 1
+  destroyProjectilesOnContact: 1
+  damagingTags:
+  - Enemy
+  - Asteroid
+  - EnemyBullet
 --- !u!1 &1477305041
 GameObject:
   m_ObjectHideFlags: 0
