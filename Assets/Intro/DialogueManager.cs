@@ -47,14 +47,11 @@ public class DialogueManager : MonoBehaviour
     private int index = 0;
     private bool isPlaying = false;
     private bool isTyping = false;
-    private Keyboard keyboard;
     private Coroutine typingCoroutine;
+    private bool _gameplayStarted = false;
 
     void Start()
     {
-        keyboard = Keyboard.current;
-
-
          // lúc vào scene
         if (gameUI != null) gameUI.SetActive(false);   // Ẩn UI gameplay
 
@@ -71,10 +68,10 @@ public class DialogueManager : MonoBehaviour
 
     void Update()
     {
-        if (!isPlaying || keyboard == null) return;
+        if (!isPlaying) return;
 
-        // bấm bất kỳ phím nào để next
-        if (keyboard.anyKey.wasPressedThisFrame)
+        // Press any key / click to advance
+        if (WasAdvancePressedThisFrame())
         {
             if (isTyping)
             {
@@ -89,6 +86,29 @@ public class DialogueManager : MonoBehaviour
                 NextLine();
             }
         }
+    }
+
+    private bool WasAdvancePressedThisFrame()
+    {
+#if ENABLE_INPUT_SYSTEM
+        if (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame)
+            return true;
+
+        if (Mouse.current != null && (Mouse.current.leftButton.wasPressedThisFrame || Mouse.current.rightButton.wasPressedThisFrame))
+            return true;
+
+        if (Gamepad.current != null && (Gamepad.current.buttonSouth.wasPressedThisFrame || Gamepad.current.startButton.wasPressedThisFrame))
+            return true;
+#endif
+
+#if ENABLE_LEGACY_INPUT_MANAGER
+        if (Input.anyKeyDown)
+            return true;
+        if (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1))
+            return true;
+#endif
+
+        return false;
     }
 
     public void StartDialogue()
@@ -162,23 +182,36 @@ public class DialogueManager : MonoBehaviour
     {
         isPlaying = false;
         dialoguePanel.SetActive(false);
-        // bắt đầu coroutine cho Eggman bay ra khỏi màn
-        StartCoroutine(EggmanExitThenStartGame());
+
+        // Start gameplay immediately after dialogue ends.
+        StartGameplay();
+
+        // Run Eggman exit animation (visual only).
+        StartCoroutine(EggmanExitRoutine());
     }
 
-    IEnumerator EggmanExitThenStartGame()
-{
-    if (eggmanTransform != null)
+    private void StartGameplay()
     {
+        if (_gameplayStarted)
+            return;
+        _gameplayStarted = true;
+
+        if (playerShip != null) playerShip.canControl = true;
+        if (gameManager != null) gameManager.BeginGameWaves();
+        if (gameUI != null) gameUI.SetActive(true);
+    }
+
+    private IEnumerator EggmanExitRoutine()
+    {
+        if (eggmanTransform == null)
+            yield break;
+
         if (eggmanSprite != null)
-    {
-        // Đang nhìn Sonic (flipX = false), quay lưng lại:
-        eggmanSprite.flipX = !eggmanSprite.flipX;
-    }
+        {
+            // Turn around before leaving.
+            eggmanSprite.flipX = !eggmanSprite.flipX;
+        }
 
-    // Sau khi quay mặt → bay ra khỏi màn
-    if (eggmanTransform != null)
-    {
         Vector3 startPos = eggmanTransform.position;
         Vector3 targetPos = eggmanExitPos;
         float t = 0f;
@@ -191,11 +224,4 @@ public class DialogueManager : MonoBehaviour
             yield return null;
         }
     }
-    }
-
-    // Khi Eggman đã ra khỏi khung hình → bật gameplay
-    if (playerShip != null) playerShip.canControl = true;
-    if (gameManager != null) gameManager.BeginGameWaves();
-    if (gameUI != null) gameUI.SetActive(true);
-}
 }
