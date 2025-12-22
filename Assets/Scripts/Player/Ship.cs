@@ -36,41 +36,34 @@ public partial class Ship : MonoBehaviour
 
     private void Awake()
     {
-        audioManager = GameObject.FindGameObjectWithTag("Audio").GetComponent<AudioManager>();
+        var audioGO = GameObject.FindGameObjectWithTag("Audio");
+        audioManager = audioGO != null ? audioGO.GetComponent<AudioManager>() : null;
 
-        // Ensure LivesManager exists
-        if (LivesManager.Instance == null)
-        {
-            var go = new GameObject("LivesManager");
-            go.AddComponent<LivesManager>();
-        }
-
-        // Ensure AsteroidBreakVFXManager exists
-        if (AsteroidBreakVFXManager.Instance == null)
-        {
-            var vfx = new GameObject("AsteroidBreakVFX");
-            vfx.AddComponent<AsteroidBreakVFXManager>();
-        }
-
-        if (LivesManager.Instance != null)
-        {
-            LivesManager.Instance.RegisterPlayer(this);
-        }
+        // IMPORTANT:
+        // Do not auto-create singleton managers here.
+        // This Ship may be instantiated/enabled later (e.g., after intro/respawn) and
+        // the Awake ordering can cause scene singletons (placed on a different GameObject)
+        // to treat themselves as duplicates and destroy their entire GameObject.
+        TryRegisterWithLivesManager();
 
         if (shipAnimator == null)
         {
             shipAnimator = GetComponentInChildren<Animator>(true);
         }
 
-        // Ensure StarBurstManager exists
-        if (StarBurstManager.Instance == null)
+    }
+
+    private void OnEnable()
+    {
+        // In case LivesManager is created/activated after this Ship.
+        TryRegisterWithLivesManager();
+    }
+
+    private void TryRegisterWithLivesManager()
+    {
+        if (LivesManager.Instance != null)
         {
-            var existing = UnityEngine.Object.FindFirstObjectByType<StarBurstManager>();
-            if (existing == null)
-            {
-                var go = new GameObject("StarBurstManager");
-                go.AddComponent<StarBurstManager>();
-            }
+            LivesManager.Instance.RegisterPlayer(this);
         }
     }
 
