@@ -16,6 +16,13 @@ public class HealthManager : MonoBehaviour
 
     private Transform[] healthPoints;
     private bool lowHealthWarningShown = false;
+    private bool _postHitInvulnerable = false;
+    private Coroutine _postHitRoutine;
+    [Header("Post-Hit Invulnerability")]
+    [Tooltip("Duration of temporary invulnerability after taking damage (seconds)")]
+    public float postHitInvulnDuration = 0.5f;
+    [Tooltip("Flicker frequency during post-hit invulnerability (toggles per second)")]
+    public float postHitFlickerFrequency = 20f;
     
     private static HealthManager instance;
     private SpaceShooter.PlayerShield playerShield;
@@ -82,6 +89,14 @@ public class HealthManager : MonoBehaviour
         if (currentHealth <= 0)
             return;
 
+        // Temporary post-hit invulnerability
+        if (_postHitInvulnerable)
+            return;
+
+        // Global invincibility overrides damage
+        if (InvincibilityManager.Instance != null && InvincibilityManager.Instance.IsInvincible)
+            return;
+
         // If shield is active, consume this hit and skip health reduction.
         if (playerShield != null && playerShield.TryConsumeShield())
             return;
@@ -119,11 +134,85 @@ public class HealthManager : MonoBehaviour
             }
         }
         
+        // Trigger post-hit invulnerability + flicker if not globally invincible
+        if (!_postHitInvulnerable && (InvincibilityManager.Instance == null || !InvincibilityManager.Instance.IsInvincible))
+        {
+            StartPostHitInvulnerability();
+        }
+
         // Check for death
         if (currentHealth <= 0)
         {
             OnPlayerDeath();
         }
+    }
+
+    private void StartPostHitInvulnerability()
+    {
+        if (_postHitRoutine != null)
+        {
+            StopCoroutine(_postHitRoutine);
+        }
+        _postHitRoutine = StartCoroutine(PostHitInvulnerabilityRoutine());
+    }
+
+    private System.Collections.IEnumerator PostHitInvulnerabilityRoutine()
+    {
+        _postHitInvulnerable = true;
+        float t = 0f;
+        // Gather player sprite renderers
+        var playerGO = GameObject.FindGameObjectWithTag("Player");
+        SpriteRenderer[] spriteRenderers;
+        if (playerGO != null)
+        {
+            var all = playerGO.GetComponentsInChildren<SpriteRenderer>(true);
+            var filtered = new System.Collections.Generic.List<SpriteRenderer>(all.Length);
+            for (int i = 0; i < all.Length; i++)
+            {
+                var sr = all[i];
+                // Exclude shield visual sprites from flicker
+                bool isShieldVisual = (sr.gameObject.name != null && sr.gameObject.name.Contains("ShieldVisual"));
+                if (!isShieldVisual)
+                {
+                    filtered.Add(sr);
+                }
+            }
+            spriteRenderers = filtered.ToArray();
+        }
+        else
+        {
+            spriteRenderers = new SpriteRenderer[0];
+        }
+
+        while (t < postHitInvulnDuration)
+        {
+            t += Time.deltaTime;
+            bool on = Mathf.FloorToInt(t * postHitFlickerFrequency) % 2 == 0;
+            for (int i = 0; i < spriteRenderers.Length; i++)
+            {
+                if (spriteRenderers[i] != null)
+                {
+                    spriteRenderers[i].enabled = on;
+                }
+            }
+            yield return null;
+        }
+
+        // Ensure renderers visible and clear state
+        for (int i = 0; i < spriteRenderers.Length; i++)
+        {
+            if (spriteRenderers[i] != null)
+            {
+                spriteRenderers[i].enabled = true;
+            }
+        }
+        _postHitInvulnerable = false;
+        _postHitRoutine = null;
+    }
+
+    public bool IsPostHitInvulnerable()
+    {
+        return _postHitInvulnerable;
     }
     
     private void OnPlayerDeath()

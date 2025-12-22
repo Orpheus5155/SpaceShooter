@@ -141,9 +141,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpaceShooter.SpawnShieldOnDestroy
   shieldPowerupPrefab: {fileID: 9214843409016424274, guid: 00bfaea1e9790a44d8f44a5a18315512, type: 3}
+  magnetPowerupPrefab: {fileID: 9214843409016424274, guid: 1d836820d04d2d04fb42fb8f65509562, type: 3}
+  invincibilityPowerupPrefab: {fileID: 9214843409016424274, guid: 56b7e6ea4b4f8634a8d17608c222d00d, type: 3}
   spawnChance: 0.25
   spawnRadius: 0
   spawnEuler: {x: 0, y: 0, z: 0}
+  debugLogs: 1
 --- !u!1 &4383847322112804955
 GameObject:
   m_ObjectHideFlags: 0

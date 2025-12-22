@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: -5590124994180818053}
   m_Layer: 0
   m_Name: Star
-  m_TagString: Untagged
+  m_TagString: Star
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -137,6 +137,10 @@ MonoBehaviour:
   scoreValue: 75
   starCount: 1
   starCollect: {fileID: 2006287165620706823, guid: 9fb5544b47890fc469360ba31c8c384b, type: 3}
+  moveSpeed: 5
+  enableAutoCollectWhenTargeted: 1
+  autoCollectDistance: 0.6
+  ignoreMagnetColliders: 1
 --- !u!1 &2413020483654499011
 GameObject:
   m_ObjectHideFlags: 0
@@ -217,7 +221,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 6690957661328979124, guid: 07939d05ee312164eb5c6af99da90b43, type: 3}
+  m_Sprite: {fileID: 133982719826790466, guid: f20d656e955b2fd439393b3e93db7dbe, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -238,7 +242,7 @@ Animator:
   m_GameObject: {fileID: 2413020483654499011}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 94f1135e7d2c8a74c92f5ad3340904bb, type: 2}
+  m_Controller: {fileID: 9100000, guid: 4996291c0daee154e9f9b379404b9fe4, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0

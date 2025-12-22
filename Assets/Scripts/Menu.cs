@@ -6,17 +6,22 @@ public class Menu : MonoBehaviour
 
     public void PlayGame()
     {
-        SceneManager.LoadSceneAsync(1);
+        SceneManager.LoadSceneAsync("Intro");
     }
 
     public void ReturnToMenu()
     {
-        SceneManager.LoadSceneAsync(0);
+        SceneManager.LoadSceneAsync("MenuScene");
     }
 
     public void QuitGame()
     {
         Application.Quit();
+    }
+
+    public void LeaderBoard()
+    {
+        SceneManager.LoadSceneAsync("HighScoreTable");
     }
 
 }
