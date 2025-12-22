@@ -21,6 +21,10 @@ public class LivesManager : MonoBehaviour
     [Tooltip("If set, respawn at this transform position. If not set, uses the player's initial position.")]
     [SerializeField] private Transform respawnPoint;
 
+    [Header("Fixed Respawn")]
+    [Tooltip("Player respawns at this exact world position.")]
+    [SerializeField] private Vector3 fixedRespawnPosition = new Vector3(3f, 5f, 0f);
+
     [Header("Death Movement")]
     [Tooltip("On death, the player rises for this long before falling offscreen.")]
     [SerializeField] private float deathRiseSeconds = 0.2f;
@@ -68,10 +72,8 @@ public class LivesManager : MonoBehaviour
         if (ship == null)
             return;
 
-        if (respawnPoint != null)
-            _cachedRespawnPos = respawnPoint.position;
-        else
-            _cachedRespawnPos = ship.transform.position;
+        // Always respawn at the fixed position (x=3, y=5).
+        _cachedRespawnPos = fixedRespawnPosition;
     }
 
     public void AddRings(int count)
